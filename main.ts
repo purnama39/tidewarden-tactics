@@ -20,8 +20,13 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 // Start the hand-in from a clean slate: a leftover dossier or screenshot from an
-// earlier run would otherwise ride along and break the scorer's counts.
-if (existsSync(out)) rmSync(out, { recursive: true, force: true });
+// earlier run would otherwise ride along and break the scorer's counts. /output
+// itself is a mount point in the grader, so only its entries are removed.
+if (existsSync(out)) {
+  for (const entry of readdirSync(out)) {
+    rmSync(join(out, entry), { recursive: true, force: true });
+  }
+}
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
